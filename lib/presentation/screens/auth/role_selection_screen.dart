@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'login_screen.dart';
+import 'signup_screen.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
@@ -201,7 +202,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => LoginScreen(
+                      builder: (context) => SignupScreen(
                         role: roleNames[selectedRole],
                       ),
                     ),
@@ -213,6 +214,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 child: InkWell(
                   onTap: () {
                     // Login navigation next step
+                    LoginScreen();
                   },
                   child: const Text.rich(
                     TextSpan(

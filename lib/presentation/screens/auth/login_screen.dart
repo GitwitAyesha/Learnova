@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:learnova/presentation/screens/auth/forgot_password_screen.dart';
 
 import 'signup_screen.dart';
 import '../../../core/constants/app_assets.dart';
@@ -37,6 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
@@ -180,7 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   TextButton(
                     onPressed: () {
-                      // Forgot password screen next
+                      // Forgot password screen
+                      ForgotPasswordScreen.showForgotPassword(context);
                     },
                     child: const Text(
                       'Forgot password?',
@@ -240,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const Spacer(),
+              const SizedBox(height: 80),
 
               Center(
                 child: InkWell(
@@ -283,6 +286,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    );
+    ),);
   }
 }
