@@ -5,6 +5,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+
 import 'login_screen.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -25,10 +26,10 @@ class _SignupScreenState extends State<SignupScreen> {
   final phoneController = TextEditingController();
   final passwordController = TextEditingController();
 
-  bool isPasswordVisible = false;
+  bool isObscure = true;
   bool agreeToTerms = false;
 
-  // Password strength calculate karna
+  // Password strength
   int get passwordStrength {
     String password = passwordController.text;
 
@@ -44,54 +45,75 @@ class _SignupScreenState extends State<SignupScreen> {
     return strength;
   }
 
-  // Password type karte hi strength update hogi
+  String get strengthText {
+    if (passwordStrength == 0) return 'Not set';
+    if (passwordStrength <= 1) return 'Weak';
+    if (passwordStrength == 2) return 'Medium';
+    return 'Strong';
+  }
+
   @override
   void initState() {
     super.initState();
 
-    passwordController.addListener(() {
-      if (mounted) {
-        setState(() {});
-      }
-    });
+    passwordController.addListener(updatePasswordStrength);
   }
 
-  @override
-  void dispose() {
-    nameController.dispose();
-    emailController.dispose();
-    phoneController.dispose();
-    passwordController.dispose();
-    super.dispose();
+  void updatePasswordStrength() {
+    setState(() {});
   }
 
-  void createAccount() {
-    if (nameController.text.trim().isEmpty ||
-        emailController.text.trim().isEmpty ||
-        phoneController.text.trim().isEmpty ||
-        passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all fields'),
-        ),
-      );
-      return;
+  // Signup validation
+  void validateSignup() {
+    String name = nameController.text.trim();
+    String email = emailController.text.trim();
+    String phone = phoneController.text.trim();
+    String password = passwordController.text;
+
+    String? error;
+
+    if (name.isEmpty) {
+      error = 'Please enter your full name';
+    } else if (!RegExp(
+      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+    ).hasMatch(email)) {
+      error = 'Please enter a valid email';
+    } else if (!RegExp(
+      r'^\+?[0-9]{10,15}$',
+    ).hasMatch(phone.replaceAll(RegExp(r'[\s-]'), ''))) {
+      error = 'Please enter a valid phone number';
+    } else if (password.length < 8) {
+      error = 'Password must contain at least 8 characters';
+    } else if (!RegExp(r'[0-9]').hasMatch(password)) {
+      error = 'Password must contain at least one number';
+    } else if (!agreeToTerms) {
+      error = 'Please accept Terms & Conditions';
     }
 
-    if (!agreeToTerms) {
+    if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please agree to the terms'),
-        ),
+        SnackBar(content: Text(error)),
       );
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Signup UI completed successfully!'),
+        content: Text('Signup form validated successfully!'),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    passwordController.removeListener(updatePasswordStrength);
+
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    passwordController.dispose();
+
+    super.dispose();
   }
 
   @override
@@ -101,6 +123,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
       body: SafeArea(
         child: SingleChildScrollView(
+          keyboardDismissBehavior:
+          ScrollViewKeyboardDismissBehavior.onDrag,
+
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 20,
@@ -110,7 +135,7 @@ class _SignupScreenState extends State<SignupScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Back button + Role badge
+                // Back button and role badge
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -150,7 +175,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 35),
+                const SizedBox(height: 30),
 
                 const Text(
                   'Create your account',
@@ -173,18 +198,14 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: 25),
 
-                // Full Name
+                // Full name
                 CustomTextField(
                   label: 'Full name',
                   hintText: 'Enter your full name',
                   controller: nameController,
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.all(13),
-                    child: Image.asset(
-                      AppAssets.student,
-                      width: 18,
-                      height: 18,
-                    ),
+                  prefixIcon: const Icon(
+                    Icons.person_outline,
+                    size: 20,
                   ),
                 ),
 
@@ -229,7 +250,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   label: 'Password',
                   hintText: 'Create a password',
                   controller: passwordController,
-                  obscureText: !isPasswordVisible,
+                  obscureText: isObscure,
                   prefixIcon: Padding(
                     padding: const EdgeInsets.all(13),
                     child: Image.asset(
@@ -241,14 +262,28 @@ class _SignupScreenState extends State<SignupScreen> {
                   suffixIcon: InkWell(
                     onTap: () {
                       setState(() {
-                        isPasswordVisible = !isPasswordVisible;
+                        isObscure = !isObscure;
                       });
                     },
-                    child: Icon(
-                      isPasswordVisible
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 19,
+                    child: Padding(padding: const EdgeInsets.all(13),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Image.asset(AppAssets.eye,
+                          width: 20,
+                          height: 20,
+                          ),
+                          if (isObscure)
+                            Transform.rotate(angle: -0.7,
+                            child: Container(
+                              height: 2,
+                              width: 24,
+                              color: AppColors.textSecondary,
+                            ),
+                            ),
+                        ],
+                      ),
+
                     ),
                   ),
                 ),
@@ -275,13 +310,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(width: 10),
 
                     Text(
-                      passwordStrength == 0
-                          ? ''
-                          : passwordStrength >= 3
-                          ? 'Strong'
-                          : passwordStrength == 2
-                          ? 'Medium'
-                          : 'Weak',
+                      strengthText,
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
@@ -290,9 +319,19 @@ class _SignupScreenState extends State<SignupScreen> {
                   ],
                 ),
 
+                const SizedBox(height: 8),
+
+                const Text(
+                  'Use 8+ characters, a number and a capital letter.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+
                 const SizedBox(height: 20),
 
-                // Terms and Privacy
+                // Terms checkbox
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -330,9 +369,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            TextSpan(
-                              text: ' and ',
-                            ),
+                            TextSpan(text: ' and '),
                             TextSpan(
                               text: 'Privacy Policy',
                               style: TextStyle(
@@ -350,15 +387,26 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: 22),
 
-                // Create account button
+                // Create account
                 CustomButton(
                   title: 'Create account',
-                  onTap: createAccount,
+                  onTap: validateSignup,
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 18),
 
-                // Google Signup
+                const Center(
+                  child: Text(
+                    'or',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // Google signup
                 InkWell(
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -387,9 +435,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           width: 20,
                           height: 20,
                         ),
-
                         const SizedBox(width: 8),
-
                         const Text(
                           'Sign up with Google',
                           style: TextStyle(fontSize: 13),
@@ -432,7 +478,6 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         ],
                       ),
-                      style: TextStyle(fontSize: 12),
                     ),
                   ),
                 ),
