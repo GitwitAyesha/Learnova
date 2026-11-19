@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/custom_button.dart';
+import '../../../presentation/widgets/custom_button.dart';
 
 class ForgotPasswordScreen {
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:learnova/core/theme/app_colors.dart';
-import 'package:learnova/presentation/screens/student/home/student_home_screen.dart';
-import 'package:learnova/presentation/widgets/student/student_bottom_nav.dart';
+import 'package:learnova/presentation/screens/student/student_home_screen.dart';
+import 'package:learnova/presentation/widgets/student_bottom_nav.dart';
 
 class StudentMainScreen extends StatefulWidget {
   const StudentMainScreen({super.key});

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:learnova/presentation/screens/student/home/student_home_screen.dart';
+import 'package:learnova/presentation/screens/student/student_home_screen.dart';
 
 void main() {
   runApp(const MyApp());
