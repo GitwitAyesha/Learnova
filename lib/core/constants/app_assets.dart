@@ -11,4 +11,11 @@ class AppAssets {
   static const String eye = 'assets/icons/eye.png';
   static const String phone = 'assets/icons/phone.png';
   static const String google = 'assets/icons/google.png';
+  static const String findTeacher ='assets/icons/student/find-teacher.png';
+
+  static const String bookSession = 'assets/icons/student/book-session.png';
+
+  static const String aiAssistant = 'assets/icons/student/AI assistant.png';
+
+  static const String marketplace = 'assets/icons/student/market-place.png';
 }
