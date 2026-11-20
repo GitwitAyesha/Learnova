@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../controllers/auth_controller.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
@@ -25,10 +27,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
+  final AuthController authController =
+  Get.isRegistered<AuthController>()
+      ? Get.find<AuthController>()
+      : Get.put(AuthController());
+
   bool rememberMe = true;
   bool isObscure = true;
-  // Login validation
-  void validateLogin() {
+
+  //~~~~~~~~ REAL LOGIN VALIDATION + API ~~~~~~~~//
+  Future<void> validateLogin() async {
     String email = emailController.text.trim();
     String password = passwordController.text;
 
@@ -52,11 +60,40 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Login form validated successfully!'),
-      ),
+    if (authController.isLoading.value) return;
+
+    // Actual Python FastAPI request
+    final success = await authController.login(
+      email: email,
+      password: password,
     );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authController.successMessage.value,
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Next step:
+      // Navigate to dashboard only after successful login.
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authController.errorMessage.value,
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -70,24 +107,22 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior:
           ScrollViewKeyboardDismissBehavior.onDrag,
-
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 20,
               vertical: 20,
             ),
-
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Back button and selected role
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
                   children: [
                     InkWell(
                       onTap: () => Navigator.pop(context),
@@ -96,7 +131,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: 35,
                         decoration: BoxDecoration(
                           color: AppColors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius:
+                          BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new,
@@ -104,7 +140,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -112,7 +147,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xffEEF2FF),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius:
+                        BorderRadius.circular(20),
                       ),
                       child: Text(
                         widget.role,
@@ -198,27 +234,28 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.all(13),
                       child: Stack(
                         alignment: Alignment.center,
-                      children: [
-                        Image.asset(
-                          AppAssets.eye,
-                          width: 20,
-                          height: 20,
-                        ),
-
-                        if (isObscure)
-                          Transform.rotate(
-                            angle: -0.7,
-                            child: Container(
-                              height: 2,
-                              width: 24,
-                              color: AppColors.textSecondary,
-                            ),
+                        children: [
+                          Image.asset(
+                            AppAssets.eye,
+                            width: 20,
+                            height: 20,
                           ),
-                      ],
-                  ),
+                          if (isObscure)
+                            Transform.rotate(
+                              angle: -0.7,
+                              child: Container(
+                                height: 2,
+                                width: 24,
+                                color:
+                                AppColors.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                ),
+
                 const SizedBox(height: 16),
 
                 // Remember me and Forgot password
@@ -250,9 +287,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     TextButton(
                       onPressed: () {
-                        ForgotPasswordScreen.showForgotPassword(
-                          context,
-                        );
+                        ForgotPasswordScreen
+                            .showForgotPassword(context);
                       },
                       child: const Text(
                         'Forgot password?',
@@ -267,11 +303,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 20),
 
-                // Login button
-                CustomButton(
-                  title: 'Log in',
-                  onTap: validateLogin,
-                ),
+                // Real Login button + loading
+                Obx(() {
+                  if (authController.isLoading.value) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+
+                  return CustomButton(
+                    title: 'Log in',
+                    onTap: validateLogin,
+                  );
+                }),
 
                 const SizedBox(height: 20),
 
@@ -286,7 +333,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 20),
 
-                // Google login
+                // Google login (not integrated yet)
                 InkWell(
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -305,19 +352,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       border: Border.all(
                         color: AppColors.border,
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                      BorderRadius.circular(12),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment:
+                      MainAxisAlignment.center,
                       children: [
                         Image.asset(
                           AppAssets.google,
                           width: 20,
                           height: 20,
                         ),
-
                         const SizedBox(width: 8),
-
                         const Text(
                           'Continue with Google',
                           style: TextStyle(fontSize: 13),
