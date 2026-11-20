@@ -213,8 +213,14 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               Center(
                 child: InkWell(
                   onTap: () {
-                    // Login navigation next step
-                    LoginScreen();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LoginScreen(
+                          role: roleNames[selectedRole],
+                        ),
+                      ),
+                    );
                   },
                   child: const Text.rich(
                     TextSpan(
