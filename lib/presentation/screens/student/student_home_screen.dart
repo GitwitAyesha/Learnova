@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:learnova/core/theme/app_colors.dart';
 import 'package:learnova/presentation/widgets/student_bottom_nav.dart';
 import 'package:learnova/presentation/screens/student/student_explore_screen.dart';
+import 'package:learnova/presentation/screens/student/Booking_screen.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   const StudentHomeScreen({super.key});

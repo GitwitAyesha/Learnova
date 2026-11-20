@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:learnova/core/theme/app_colors.dart';
+import 'package:learnova/presentation/screens/student/booking_screen.dart';
 
 class InstructorSearchScreen extends StatefulWidget {
   const InstructorSearchScreen({super.key});
@@ -88,11 +89,11 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
           subject.contains(query);
 
       final matchesFilter = selectedFilter == 'All' ||
+          selectedFilter == 'Online' ||
           (selectedFilter == 'Under PKR 3,000' &&
               (instructor['price'] as int) < 3000) ||
           (selectedFilter == '4.5+' &&
-              (instructor['rating'] as double) >= 4.5) ||
-          selectedFilter == 'Online';
+              (instructor['rating'] as double) >= 4.5);
 
       return matchesSearch && matchesFilter;
     }).toList();
@@ -107,7 +108,20 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
     return result;
   }
 
-  // FILTER CHIP
+  // BOOKING NAVIGATION
+  void openBooking(Map<String, dynamic> instructor) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BookingScreen(
+          instructorName: instructor['name'].toString(),
+          subject: instructor['subject'].toString(),
+          hourlyRate: instructor['price'] as int,
+        ),
+      ),
+    );
+  }
+
   Widget filterChip(String title) {
     final isSelected = selectedFilter == title;
 
@@ -124,22 +138,16 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary
-              : AppColors.white,
+          color: isSelected ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : AppColors.border,
+            color: isSelected ? AppColors.primary : AppColors.border,
           ),
         ),
         child: Text(
           title,
           style: TextStyle(
-            color: isSelected
-                ? AppColors.white
-                : AppColors.dark,
+            color: isSelected ? AppColors.white : AppColors.dark,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -148,226 +156,231 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
     );
   }
 
-  // INSTRUCTOR CARD
   Widget instructorCard(Map<String, dynamic> instructor) {
     final index = instructors.indexOf(instructor);
     final isFavourite = favourites.contains(index);
 
-    return InkWell(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${instructor['name']} profile screen coming next',
-            ),
-          ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 13),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                // AVATAR
-                Container(
-                  width: 48,
-                  height: 48,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 13),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: instructor['color'] as Color,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Text(
+                  instructor['initials'].toString(),
+                  style: TextStyle(
+                    color: instructor['textColor'] as Color,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 11),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            instructor['name'].toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.dark,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(
+                          Icons.verified,
+                          color: AppColors.primary,
+                          size: 15,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      instructor['subject'].toString(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star,
+                          color: Colors.orange,
+                          size: 13,
+                        ),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            '${instructor['rating']} '
+                                '(${instructor['reviews']}) · '
+                                '${instructor['experience']} yrs · Online',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isFavourite) {
+                      favourites.remove(index);
+                    } else {
+                      favourites.add(index);
+                    }
+                  });
+                },
+                child: Container(
+                  width: 39,
+                  height: 39,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: instructor['color'],
-                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    instructor['initials'],
+                  child: Icon(
+                    isFavourite
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: isFavourite
+                        ? Colors.red
+                        : AppColors.dark,
+                    size: 19,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 15),
+
+          Container(height: 1, color: AppColors.border),
+
+          const SizedBox(height: 12),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'PKR ${instructor['price']}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: AppColors.dark,
+                      ),
+                    ),
+                    const TextSpan(
+                      text: ' /session',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD1FAE5),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  instructor['availability'].toString(),
+                  style: const TextStyle(
+                    color: Color(0xFF059669),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          // BOOK SESSION BUTTON
+          InkWell(
+            onTap: () => openBooking(instructor),
+            child: Container(
+              width: double.infinity,
+              height: 45,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.calendar_month,
+                    color: AppColors.white,
+                    size: 18,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Book Session',
                     style: TextStyle(
-                      color: instructor['textColor'],
-                      fontSize: 15,
+                      color: AppColors.white,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-
-                const SizedBox(width: 11),
-
-                // INSTRUCTOR INFORMATION
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              instructor['name'],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.dark,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 5),
-
-                          const Icon(
-                            Icons.verified,
-                            color: AppColors.primary,
-                            size: 15,
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 5),
-
-                      Text(
-                        instructor['subject'],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-
-                      const SizedBox(height: 6),
-
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.star,
-                            color: Colors.orange,
-                            size: 13,
-                          ),
-                          const SizedBox(width: 3),
-                          Flexible(
-                            child: Text(
-                              '${instructor['rating']} '
-                                  '(${instructor['reviews']}) · '
-                                  '${instructor['experience']} yrs · Online',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // FAVOURITE BUTTON
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      if (isFavourite) {
-                        favourites.remove(index);
-                      } else {
-                        favourites.add(index);
-                      }
-                    });
-                  },
-                  child: Container(
-                    width: 39,
-                    height: 39,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: AppColors.border,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      isFavourite
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                      color: isFavourite
-                          ? Colors.red
-                          : AppColors.dark,
-                      size: 19,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-
-            const SizedBox(height: 15),
-
-            Container(
-              height: 1,
-              color: AppColors.border,
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              mainAxisAlignment:
-              MainAxisAlignment.spaceBetween,
-              children: [
-                // PRICE
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text:
-                        'PKR ${instructor['price'].toString().replaceAllMapped(
-                          RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-                              (match) => '${match[1]},',
-                        )}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: AppColors.dark,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: ' /session',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // AVAILABILITY
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD1FAE5),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    instructor['availability'],
-                    style: const TextStyle(
-                      color: Color(0xFF059669),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -378,30 +391,22 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
       body: SafeArea(
         child: Column(
           children: [
-            // TOP SEARCH BAR
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                16, 16, 16, 10,
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
               child: Row(
                 children: [
-                  // BACK BUTTON
                   InkWell(
-                    onTap: () {
-                      Navigator.pop(context);
-                    },
+                    onTap: () => Navigator.pop(context),
                     child: Container(
                       width: 39,
                       height: 43,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: AppColors.white,
-                        borderRadius:
-                        BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.arrow_back_ios_new,
@@ -413,28 +418,20 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
 
                   const SizedBox(width: 10),
 
-                  // SEARCH FIELD
                   Expanded(
                     child: Container(
                       height: 45,
                       decoration: BoxDecoration(
                         color: AppColors.white,
-                        borderRadius:
-                        BorderRadius.circular(25),
-                        border: Border.all(
-                          color: AppColors.border,
-                        ),
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: TextField(
                         controller: searchController,
-                        onChanged: (value) {
-                          setState(() {});
-                        },
+                        onChanged: (value) => setState(() {}),
                         decoration: InputDecoration(
                           hintText: 'Search instructors',
-                          hintStyle: const TextStyle(
-                            fontSize: 12,
-                          ),
+                          hintStyle: const TextStyle(fontSize: 12),
                           prefixIcon: const Icon(
                             Icons.search,
                             size: 19,
@@ -451,9 +448,7 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
                           ),
                           border: InputBorder.none,
                           contentPadding:
-                          const EdgeInsets.symmetric(
-                            vertical: 12,
-                          ),
+                          const EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),
                     ),
@@ -461,7 +456,6 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
 
                   const SizedBox(width: 10),
 
-                  // FILTER ICON
                   InkWell(
                     onTap: () {
                       setState(() {
@@ -474,8 +468,7 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: const Color(0xFFEEF2FF),
-                        borderRadius:
-                        BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       child: const Icon(
                         Icons.tune,
@@ -488,7 +481,6 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
               ),
             ),
 
-            // FILTER OPTIONS
             Container(
               height: 55,
               padding: const EdgeInsets.only(left: 16),
@@ -505,15 +497,13 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
 
             const SizedBox(height: 12),
 
-            // RESULT COUNT AND SORT
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 17,
                 vertical: 12,
               ),
               child: Row(
-                mainAxisAlignment:
-                MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text.rich(
                     TextSpan(
@@ -567,7 +557,6 @@ class _InstructorSearchScreenState extends State<InstructorSearchScreen> {
               ),
             ),
 
-            // INSTRUCTOR LIST
             Expanded(
               child: results.isEmpty
                   ? const Center(
