@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/custom_button.dart';
+import '../../../presentation/widgets/custom_button.dart';
 
 // Controls the three bottom sheets
 class ForgotPasswordScreen {

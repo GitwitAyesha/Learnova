@@ -5,8 +5,8 @@ import 'package:get/get.dart';
 import '../../controllers/auth_controller.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/custom_button.dart';
-import '../../../core/widgets/custom_text_field.dart';
+import '../../../presentation/widgets/custom_button.dart';
+import '../../../presentation/widgets/custom_text_field.dart';
 
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
