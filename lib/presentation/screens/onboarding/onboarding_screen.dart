@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../../../core/widgets/custom_button.dart';
+import '../../../presentation/widgets/custom_button.dart';
 import '../auth/role_selection_screen.dart';
 
 import '../../../core/theme/app_colors.dart';

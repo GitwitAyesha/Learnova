@@ -4,7 +4,7 @@ import 'login_screen.dart';
 import 'signup_screen.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/custom_button.dart';
+import '../../../presentation/widgets/custom_button.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -213,8 +213,14 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               Center(
                 child: InkWell(
                   onTap: () {
-                    // Login navigation next step
-                    LoginScreen();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LoginScreen(
+                          role: roleNames[selectedRole],
+                        ),
+                      ),
+                    );
                   },
                   child: const Text.rich(
                     TextSpan(
