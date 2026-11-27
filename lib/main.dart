@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:learnova/presentation/screens/splash/splash_screen.dart';
+<<<<<<< Updated upstream
+=======
+import 'package:learnova/presentation/screens/student/student_home_screen.dart';
+>>>>>>> Stashed changes
 
 void main() {
   runApp(const MyApp());
@@ -16,7 +20,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
+<<<<<<< Updated upstream
       home: SplashScreen(),
+=======
+      home: const SplashScreen(),
+>>>>>>> Stashed changes
     );
   }
 }

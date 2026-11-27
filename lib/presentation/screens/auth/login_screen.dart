@@ -1,10 +1,21 @@
 
 import 'package:flutter/material.dart';
 
+<<<<<<< Updated upstream
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+=======
+import 'package:learnova/presentation/screens/student/student_main_screen.dart';
+import 'package:learnova/presentation/screens/teacher/teacher_main_screen.dart';
+
+import '../../controllers/auth_controller.dart';
+import '../../../core/constants/app_assets.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../widgets/custom_button.dart';
+import '../../widgets/custom_text_field.dart';
+>>>>>>> Stashed changes
 
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
@@ -27,34 +38,129 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool rememberMe = true;
   bool isObscure = true;
+<<<<<<< Updated upstream
   // Login validation
   void validateLogin() {
     String email = emailController.text.trim();
     String password = passwordController.text;
+=======
+  bool isSubmitting = false;
 
-    if (!RegExp(
-      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-    ).hasMatch(email)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid email'),
-        ),
-      );
+  // LOGIN VALIDATION + API + ROLE NAVIGATION
+  Future<void> validateLogin() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+>>>>>>> Stashed changes
+
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      showMessage('Please enter a valid email', false);
       return;
     }
 
     if (password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your password'),
-        ),
-      );
+      showMessage('Please enter your password', false);
       return;
     }
 
+<<<<<<< Updated upstream
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Login form validated successfully!'),
+=======
+    if (isSubmitting) return;
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    try {
+      // STEP 1: LOGIN API
+      final success = await authController.login(
+        email: email,
+        password: password,
+      );
+
+      if (!mounted) return;
+
+      if (!success) {
+        showMessage(
+          authController.errorMessage.value,
+          false,
+        );
+        return;
+      }
+
+      print('LOGIN SUCCESS');
+
+      // STEP 2: GET AUTHENTICATED USER PROFILE
+      final profileLoaded = await authController.getProfile();
+
+      if (!mounted) return;
+
+      if (!profileLoaded) {
+        showMessage(
+          'Login successful, but profile failed: '
+              '${authController.errorMessage.value}',
+          false,
+        );
+        return;
+      }
+
+      // STEP 3: CHECK ROLE FROM BACKEND
+      final role = authController.userProfile['role']
+          ?.toString()
+          .trim()
+          .toLowerCase() ??
+          '';
+
+      print('LOGGED IN USER ROLE: $role');
+
+      Widget destination;
+
+      if (role == 'teacher') {
+        destination = const TeacherMainScreen();
+      } else if (role == 'student') {
+        destination = const StudentMainScreen();
+      } else {
+        showMessage(
+          'Unsupported account role: $role',
+          false,
+        );
+        return;
+      }
+
+      // STEP 4: NAVIGATE TO CORRECT MODULE
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => destination,
+        ),
+            (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      print('LOGIN FLOW ERROR: $e');
+      showMessage('Login error: $e', false);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  // SNACKBAR
+  void showMessage(String message, bool success) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: success ? Colors.green : Colors.red,
+        duration: const Duration(seconds: 5),
+>>>>>>> Stashed changes
       ),
     );
   }
@@ -85,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Back button and selected role
+                // TOP BAR
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -127,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 32),
 
-                // Learnova logo
+                // LOGO
                 Image.asset(
                   AppAssets.logo,
                   height: 38,
@@ -157,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 25),
 
-                // Email field
+                // EMAIL
                 CustomTextField(
                   label: 'Email',
                   hintText: 'Enter your email',
@@ -174,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 16),
 
-                // Password field
+                // PASSWORD
                 CustomTextField(
                   label: 'Password',
                   hintText: 'Enter your password',
@@ -198,6 +304,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.all(13),
                       child: Stack(
                         alignment: Alignment.center,
+<<<<<<< Updated upstream
                       children: [
                         Image.asset(
                           AppAssets.eye,
@@ -212,6 +319,22 @@ class _LoginScreenState extends State<LoginScreen> {
                               height: 2,
                               width: 24,
                               color: AppColors.textSecondary,
+=======
+                        children: [
+                          Image.asset(
+                            AppAssets.eye,
+                            width: 20,
+                            height: 20,
+                          ),
+                          if (isObscure)
+                            Transform.rotate(
+                              angle: -0.7,
+                              child: Container(
+                                height: 2,
+                                width: 24,
+                                color: AppColors.textSecondary,
+                              ),
+>>>>>>> Stashed changes
                             ),
                           ),
                       ],
@@ -221,7 +344,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Remember me and Forgot password
+                // REMEMBER ME + FORGOT PASSWORD
                 Row(
                   children: [
                     InkWell(
@@ -250,9 +373,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     TextButton(
                       onPressed: () {
+<<<<<<< Updated upstream
                         ForgotPasswordScreen.showForgotPassword(
                           context,
                         );
+=======
+                        ForgotPasswordScreen.showForgotPassword(context);
+>>>>>>> Stashed changes
                       },
                       child: const Text(
                         'Forgot password?',
@@ -267,11 +394,34 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 20),
 
+<<<<<<< Updated upstream
                 // Login button
                 CustomButton(
                   title: 'Log in',
                   onTap: validateLogin,
                 ),
+=======
+                // LOGIN BUTTON
+                Obx(() {
+                  final loading = isSubmitting ||
+                      authController.isLoading.value ||
+                      authController.isProfileLoading.value;
+
+                  if (loading) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+
+                  return CustomButton(
+                    title: 'Log in',
+                    onTap: validateLogin,
+                  );
+                }),
+>>>>>>> Stashed changes
 
                 const SizedBox(height: 20),
 
@@ -286,15 +436,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 20),
 
+<<<<<<< Updated upstream
                 // Google login
+=======
+                // GOOGLE LOGIN
+>>>>>>> Stashed changes
                 InkWell(
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Google login will be integrated later',
-                        ),
-                      ),
+                    showMessage(
+                      'Google login will be integrated later',
+                      false,
                     );
                   },
                   child: Container(
@@ -329,10 +480,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 70),
 
-                // Signup navigation
+                // SIGNUP NAVIGATION
                 Center(
                   child: InkWell(
-                    onTap: () {
+                    onTap: isSubmitting
+                        ? null
+                        : () {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(

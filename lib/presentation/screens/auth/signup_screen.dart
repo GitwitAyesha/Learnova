@@ -1,10 +1,19 @@
 
 import 'package:flutter/material.dart';
 
+<<<<<<< Updated upstream
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+=======
+import 'package:learnova/presentation/screens/student/student_main_screen.dart';
+import 'package:learnova/presentation/screens/teacher/teacher_main_screen.dart';
+
+import '../../controllers/auth_controller.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/constants/app_assets.dart';
+>>>>>>> Stashed changes
 
 import 'login_screen.dart';
 
@@ -27,6 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final passwordController = TextEditingController();
 
   bool isObscure = true;
+<<<<<<< Updated upstream
   bool agreeToTerms = false;
 
   // Password strength
@@ -69,9 +79,21 @@ class _SignupScreenState extends State<SignupScreen> {
     String email = emailController.text.trim();
     String phone = phoneController.text.trim();
     String password = passwordController.text;
+=======
+  bool acceptTerms = false;
+  bool isSubmitting = false;
+
+  // SIGNUP VALIDATION + API + ROLE NAVIGATION
+  Future<void> validateSignup() async {
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final phone = phoneController.text.trim();
+    final password = passwordController.text;
+>>>>>>> Stashed changes
 
     String? error;
 
+<<<<<<< Updated upstream
     if (name.isEmpty) {
       error = 'Please enter your full name';
     } else if (!RegExp(
@@ -88,6 +110,11 @@ class _SignupScreenState extends State<SignupScreen> {
       error = 'Password must contain at least one number';
     } else if (!agreeToTerms) {
       error = 'Please accept Terms & Conditions';
+=======
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      showMessage('Please enter a valid email', false);
+      return;
+>>>>>>> Stashed changes
     }
 
     if (error != null) {
@@ -97,13 +124,210 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
+<<<<<<< Updated upstream
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Signup form validated successfully!'),
+=======
+    if (!acceptTerms) {
+      showMessage(
+        'Please accept the Terms and Conditions',
+        false,
+      );
+      return;
+    }
+
+    if (isSubmitting) return;
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    try {
+      // STEP 1: REGISTER
+      final success = await authController.register(
+        fullName: name,
+        email: email,
+        phone: phone,
+        password: password,
+        role: widget.role,
+      );
+
+      if (!mounted) return;
+
+      if (!success) {
+        showMessage(
+          authController.errorMessage.value,
+          false,
+        );
+        return;
+      }
+
+      print('REGISTER SUCCESS');
+
+      // STEP 2: FETCH AUTHENTICATED PROFILE
+      final profileLoaded = await authController.getProfile();
+
+      if (!mounted) return;
+
+      if (!profileLoaded) {
+        showMessage(
+          'Account created, but profile could not be loaded: '
+              '${authController.errorMessage.value}. '
+              'Please log in to try again.',
+          false,
+        );
+        return;
+      }
+
+      // STEP 3: CHECK ROLE FROM BACKEND
+      final role = authController.userProfile['role']
+          ?.toString()
+          .trim()
+          .toLowerCase() ??
+          '';
+
+      print('REGISTERED USER ROLE: $role');
+
+      Widget destination;
+
+      if (role == 'teacher') {
+        destination = const TeacherMainScreen();
+      } else if (role == 'student') {
+        destination = const StudentMainScreen();
+      } else {
+        showMessage(
+          'Unsupported account role: $role',
+          false,
+        );
+        return;
+      }
+
+      // STEP 4: NAVIGATE TO CORRECT MODULE
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => destination,
+        ),
+            (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      print('SIGNUP FLOW ERROR: $e');
+
+      showMessage(
+        'Signup error: $e',
+        false,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  // SNACKBAR
+  void showMessage(String message, bool success) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: success ? Colors.green : Colors.red,
+        duration: const Duration(seconds: 5),
+>>>>>>> Stashed changes
       ),
     );
   }
 
+<<<<<<< Updated upstream
+=======
+  // CUSTOM INPUT
+  Widget buildInput({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    required IconData icon,
+    bool password = false,
+    TextInputType? keyboardType,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          obscureText: password && isObscure,
+          decoration: InputDecoration(
+            hintText: hint,
+
+            prefixIcon: Icon(
+              icon,
+              color: AppColors.textSecondary,
+            ),
+
+            suffixIcon: password
+                ? InkWell(
+              onTap: () {
+                setState(() {
+                  isObscure = !isObscure;
+                });
+              },
+              child: Icon(
+                isObscure
+                    ? Icons.visibility_off
+                    : Icons.visibility,
+              ),
+            )
+                : null,
+
+            filled: true,
+            fillColor: Colors.white,
+
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 15,
+            ),
+
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.border,
+              ),
+            ),
+
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 17),
+      ],
+    );
+  }
+
+>>>>>>> Stashed changes
   @override
   void dispose() {
     passwordController.removeListener(updatePasswordStrength);
@@ -134,8 +358,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+
               children: [
+<<<<<<< Updated upstream
                 // Back button and role badge
+=======
+                // TOP BAR
+>>>>>>> Stashed changes
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -387,6 +616,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: 22),
 
+<<<<<<< Updated upstream
                 // Create account
                 CustomButton(
                   title: 'Create account',
@@ -400,12 +630,51 @@ class _SignupScreenState extends State<SignupScreen> {
                     'or',
                     style: TextStyle(
                       color: AppColors.textSecondary,
+=======
+                // CREATE ACCOUNT BUTTON
+                Obx(() {
+                  final loading = isSubmitting ||
+                      authController.isLoading.value ||
+                      authController.isProfileLoading.value;
+
+                  return InkWell(
+                    onTap: loading ? null : validateSignup,
+
+                    child: Container(
+                      width: double.infinity,
+                      height: 50,
+                      alignment: Alignment.center,
+
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+
+                      child: loading
+                          ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                          : const Text(
+                        'Create Account',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+>>>>>>> Stashed changes
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 18),
 
+<<<<<<< Updated upstream
                 // Google signup
                 InkWell(
                   onTap: () {
@@ -424,6 +693,43 @@ class _SignupScreenState extends State<SignupScreen> {
                       color: AppColors.white,
                       border: Border.all(
                         color: AppColors.border,
+=======
+                // LOGIN NAVIGATION
+                Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Already have an account?',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+
+                      TextButton(
+                        onPressed: isSubmitting
+                            ? null
+                            : () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => LoginScreen(
+                                role: widget.role,
+                              ),
+                            ),
+                          );
+                        },
+
+                        child: const Text(
+                          'Log in',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+>>>>>>> Stashed changes
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
