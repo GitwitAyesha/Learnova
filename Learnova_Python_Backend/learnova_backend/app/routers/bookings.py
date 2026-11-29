@@ -6,6 +6,7 @@ from app.core.database import get_db
 from app.core.security import current_user
 from app.models import Booking, User
 from app.schemas import BookingIn, BookingOut
+from app.core.firebase_service import send_push_notification
 
 router = APIRouter(prefix="/api/bookings", tags=["Bookings"])
 
@@ -26,6 +27,14 @@ def create_booking(body: BookingIn, user: User = Depends(current_user), db: Sess
     db.add(booking)
     db.commit()
     db.refresh(booking)
+
+    send_push_notification(
+    db=db,
+    user_id=teacher.id,
+    title="New Booking Request",
+    body=f"You received booking request #{booking.id}.",
+    booking_id=booking.id,
+)
     return booking
 
 
@@ -49,4 +58,32 @@ def update_booking(booking_id: int, status: str, user: User = Depends(current_us
         raise HTTPException(status_code=403, detail="Not permitted for this booking/status")
     db.commit()
     db.refresh(booking)
+
+    if status == "confirmed":
+        recipient_id = booking.student_id
+        title = "Booking Accepted"
+        message = f"Your booking #{booking.id} was accepted."
+
+    elif status == "completed":
+        recipient_id = booking.student_id
+        title = "Session Completed"
+        message = f"Your session #{booking.id} was completed."
+
+    else:
+        recipient_id = (
+            booking.teacher_id
+            if user.id == booking.student_id
+            else booking.student_id
+        )
+        title = "Booking Cancelled"
+        message = f"Booking #{booking.id} was cancelled."
+
+    send_push_notification(
+        db=db,
+        user_id=recipient_id,
+        title=title,
+        body=message,
+        booking_id=booking.id,
+    )
+
     return booking
