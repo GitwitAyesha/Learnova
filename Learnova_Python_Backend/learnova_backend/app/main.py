@@ -7,6 +7,7 @@ from app.routers import ai, auth, bookings, marketplace, users
 from app.device_token_model import DeviceToken
 from app.notification_model import Notification
 from app.routers import notifications
+from app.routers import teacher_availability
 from app.routers import (
     ai,
     auth,
@@ -45,3 +46,4 @@ app.include_router(ai.router)
 app.include_router(device_tokens.router)
 app.include_router(admin.router)
 app.include_router(notifications.router)
+app.include_router(teacher_availability.router)
